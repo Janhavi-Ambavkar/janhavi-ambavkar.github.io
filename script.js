@@ -35,6 +35,7 @@ function populatePersonalInfo() {
 
     // Update navigation
     document.getElementById('nav-name').textContent = personalInfo.name;
+    document.getElementById('nav-linkedin').href = `https://linkedin.com/in/${personalInfo.linkedin}`;
 
     // Update footer
     document.getElementById('footer-name').textContent = personalInfo.name;
@@ -344,6 +345,22 @@ function initializePortfolio() {
         });
     });
 
+    // Show/hide nav name based on hero name visibility
+    const heroName = document.getElementById('hero-name');
+    const navName = document.getElementById('nav-name');
+    if (heroName && navName) {
+        const nameObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navName.classList.remove('visible');
+                } else {
+                    navName.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        nameObserver.observe(heroName);
+    }
+
     // Project Showcase Animation Logic
     initializeProjectShowcase();
 
@@ -463,29 +480,50 @@ function initializeProjectShowcase() {
             <h3 class="mini-title">${proj.title}</h3>
             <p class="mini-text">${proj.company}</p>
             <div class="mini-tag">${proj.duration}</div>
-            <p class="mini-text" style="font-size: 0.75rem; opacity: 0.8;">${proj.achievements[0].substring(0, 100)}...</p>
+            <p class="mini-text" style="font-size: 0.75rem; opacity: 0.8;">${proj.achievements[0]}</p>
         </div>
     `).join('');
 
     let currentIndex = 0;
     const cards = showcase.querySelectorAll('.project-card-mini');
 
-    setInterval(() => {
-        cards[currentIndex].className = 'project-card-mini prev';
-
-        currentIndex = (currentIndex + 1) % cards.length;
-        const nextIndex = (currentIndex + 1) % cards.length;
-
-        cards[currentIndex].className = 'project-card-mini active';
-        cards[nextIndex].className = 'project-card-mini next';
-
-        // Reset others
+    function showCard(index) {
+        const nextIdx = (index + 1) % cards.length;
+        const prevIdx = (index - 1 + cards.length) % cards.length;
         cards.forEach((card, idx) => {
-            if (idx !== currentIndex && idx !== nextIndex && idx !== (currentIndex === 0 ? cards.length - 1 : currentIndex - 1)) {
+            if (idx === index) {
+                card.className = 'project-card-mini active';
+            } else if (idx === nextIdx) {
+                card.className = 'project-card-mini next';
+            } else if (idx === prevIdx) {
+                card.className = 'project-card-mini prev';
+            } else {
                 card.className = 'project-card-mini';
             }
         });
-    }, 4000);
+        currentIndex = index;
+    }
+
+    // Click on a background card to bring it to front
+    cards.forEach((card, idx) => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+            if (idx === currentIndex) return;
+            showCard(idx);
+            resetAutoRotate();
+        });
+    });
+
+    let autoRotateTimer = setInterval(advance, 4000);
+
+    function advance() {
+        showCard((currentIndex + 1) % cards.length);
+    }
+
+    function resetAutoRotate() {
+        clearInterval(autoRotateTimer);
+        autoRotateTimer = setInterval(advance, 4000);
+    }
 }
 
 // Start loading the portfolio when the page loads
