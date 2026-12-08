@@ -68,6 +68,7 @@ function populateHeroSection() {
 function populateAboutSection() {
     const { about } = portfolioData;
     const aboutText = document.getElementById('about-text');
+    document.getElementById('about-photos').innerHTML = photoGallery(about.photos);
 
     aboutText.innerHTML = `
         ${about.paragraphs.map(paragraph => `<p>${paragraph}</p>`).join('')}
@@ -82,11 +83,13 @@ function populateAboutSection() {
     `;
 }
 
-function experiencePhotos(photos) {
+function photoGallery(photos) {
     if (!photos?.length) return '';
     return `<div class="experience-photos">
         ${photos.map(photo => `<figure>
-            <img src="${photo.src}" alt="${photo.alt}" loading="lazy" decoding="async" style="object-position:${photo.position || 'center'}">
+            <a href="${photo.src}" target="_blank" rel="noopener" aria-label="View photo: ${photo.caption}">
+                <img src="${photo.src}" alt="${photo.alt}" loading="lazy" decoding="async" style="object-position:${photo.position || 'center'}">
+            </a>
             <figcaption>${photo.caption}</figcaption>
         </figure>`).join('')}
     </div>`;
@@ -110,7 +113,7 @@ function populateExperienceSection() {
                 ${job.achievements?.length ? `<ul class="job-achievements">
                     ${job.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
                 </ul>` : ''}
-                ${experiencePhotos(job.photos)}
+                ${photoGallery(job.photos)}
             </div>
         </details>
     `).join('');
@@ -138,6 +141,7 @@ function populateEducationSection() {
 function populateSkillsSection() {
     const { skills } = portfolioData;
     const skillsGrid = document.getElementById('skills-grid');
+    document.getElementById('field-photos').innerHTML = photoGallery(portfolioData.fieldPhotos);
 
     skillsGrid.innerHTML = skills.map(category => `
         <div class="skill-category">

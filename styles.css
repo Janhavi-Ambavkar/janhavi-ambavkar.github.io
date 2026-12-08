@@ -169,6 +169,13 @@ summary:hover .expand {border-color: var(--accent)}
 .job-body .workplace {color: var(--muted); font-size: 15px}
 .job-body .skill-tags {margin-top: -12px}
 .experience-photos img {display: block; width: 100%; height: clamp(170px,19vw,300px); object-fit: cover; border-radius: 4px; background: var(--surface)}
+.experience-photos a {display: block; border-radius: 4px; cursor: zoom-in}
+#about-photos {grid-column: 1 / -1; margin-top: 22px}
+#about-photos img {height: clamp(240px,30vw,410px)}
+.field-heading {font-size: clamp(23px,2.1vw,32px); margin: 40px 0 18px; font-weight: 550; letter-spacing: -.04em}
+#field-photos .experience-photos,.experience-photos:has(> :nth-child(7)) {grid-template-columns: repeat(4,minmax(0,1fr))}
+.job-body .experience-photos:has(> :nth-child(7)) figure:first-child {grid-column: span 2}
+#field-photos img {height: auto; aspect-ratio: 1.12}
 .experience-photos figcaption {font-size: 13px; color: var(--muted); padding-top: 7px}
 .job-body:has(.experience-photos > :only-child) {grid-template-columns: 27% 1fr; align-items: start}
 .job-body:has(.experience-photos > :only-child) .job-achievements {grid-area: 1 / 2; margin: 0}
@@ -250,6 +257,11 @@ dialog .button {color: var(--accent)}
   .timeline-item summary {grid-template-columns: 1fr auto; row-gap: 8px; padding: 20px 0}
   .timeline-item .duration {grid-column: 1/-1}
   .experience-photos {grid-template-columns: 1fr 1fr}
+  #field-photos .experience-photos,.experience-photos:has(> :nth-child(7)) {grid-template-columns: repeat(2,minmax(0,1fr))}
+  #field-photos figure:first-child:not(:only-child) {grid-column: auto}
+  #field-photos figure img {aspect-ratio: 1}
+  #about-photos img {height: auto}
+
   .experience-photos figure:first-child:not(:only-child) {grid-column: 1 / -1}
   .experience-photos img {height: auto; aspect-ratio: 4/5}
   .experience-photos figure:first-child:not(:only-child) img {aspect-ratio: 1.65}
