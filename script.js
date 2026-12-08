@@ -22,6 +22,12 @@ function populatePersonalInfo() {
     document.querySelector('#footer-name').textContent = info.name;
     document.querySelector('#location').textContent = [info.title, info.location].filter(Boolean).join(' · ');
     document.querySelector('#hero-summary').textContent = info.summary;
+    const nameLines = document.querySelectorAll('h1 b, h1 em');
+    const [first, ...last] = info.name.split(' ');
+    nameLines[0].textContent = first;
+    nameLines[1].textContent = last.join(' ') + '.';
+    document.querySelector('h1').setAttribute('aria-label', info.name);
+    document.querySelector('.hero-location').lastChild.textContent = ' ' + info.location;
     for (const link of document.querySelectorAll('#hero-linkedin, #footer-linkedin')) {
         link.href = `https://www.linkedin.com/in/${info.linkedin}`;
     }
@@ -31,12 +37,30 @@ function populatePersonalInfo() {
 }
 
 function populateHeroSection() {
-    document.querySelector('#hero-stats').innerHTML = portfolioData.heroStats.map(stat => `
-        <div class="stat">
-            <strong>${stat.number}</strong>
-            <span>${stat.label}</span>
-            ${stat.company ? `<small>${stat.company}</small>` : ''}
-        </div>`).join('');
+    const reports = portfolioData.heroStats;
+    const stack = document.querySelector('#card-stack');
+    stack.innerHTML = reports.map((stat, index) => {
+        const role = portfolioData.experience.findIndex(job => job.company === stat.company);
+        return `
+            <article class="report" aria-label="${stat.company || stat.label}">
+                <div class="report-head"><span>Selected work</span><span>${String(index + 1).padStart(2, '0')} / ${String(reports.length).padStart(2, '0')}</span></div>
+                <div class="report-cover">
+                    ${stat.image ? `<img src="${stat.image}" alt="" draggable="false" width="1100" height="780">` : ''}
+                    <div class="report-result"><strong>${stat.number}</strong><span>${stat.label}</span></div>
+                </div>
+                <div class="report-foot">
+                    <div><small>${stat.discipline || ''}</small><h2>${stat.company || stat.label}</h2></div>
+                    <a href="${role < 0 ? '#experience' : '#experience-' + role}" aria-label="Read experience for ${stat.company || stat.label}">→</a>
+                </div>
+            </article>`;
+    }).join('');
+    stack.querySelectorAll('.report-foot a').forEach(link => {
+        link.addEventListener('click', () => {
+            const role = document.querySelector(link.hash);
+            if (role instanceof HTMLDetailsElement) role.open = true;
+        });
+    });
+
 }
 
 // Populate about section
@@ -57,6 +81,19 @@ function populateAboutSection() {
     `;
 }
 
+function comparisonChart(comparison) {
+    if (!comparison?.points?.length) return '';
+    const max = Math.max(...comparison.points.map(point => point.value));
+    if (max <= 0) return '';
+    return `<figure class="comparison">
+        <figcaption>${comparison.label}</figcaption>
+        ${comparison.points.map(point => `<div class="comparison-row">
+            <div><span>${point.label}</span><strong>${point.value}%</strong></div>
+            <i aria-hidden="true" style="--size: ${point.value / max * 100}%"></i>
+        </div>`).join('')}
+    </figure>`;
+}
+
 // Populate experience section
 function populateExperienceSection() {
     const { experience } = portfolioData;
@@ -69,9 +106,12 @@ function populateExperienceSection() {
                 <div><h3>${job.company}</h3><span class="role">${job.title}</span></div>
                 <span class="expand" aria-hidden="true"></span>
             </summary>
-            <ul class="job-achievements">
-                ${job.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
-            </ul>
+            <div class="job-body">
+                ${comparisonChart(job.comparison)}
+                <ul class="job-achievements">
+                    ${job.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
+                </ul>
+            </div>
         </details>
     `).join('');
 }
@@ -246,41 +286,91 @@ function initializeNavigation() {
     sections.forEach(section => observer.observe(section));
 }
 
-function initializeMotion() {
-    const figure = document.querySelector('.growth-figure');
-    const toggle = figure.querySelector('.motion-toggle');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = reduced.matches;
-    let onscreen = true;
-    function syncMotion() {
-        figure.classList.toggle('paused', paused || !onscreen || document.hidden);
-        toggle.classList.toggle('is-paused', paused);
-        const label = paused ? 'Play sculpture animation' : 'Pause sculpture animation';
-        toggle.setAttribute('aria-label', label);
-        toggle.title = label;
+function initializeShowcase(reduced) {
+    const showcase = document.querySelector('.showcase');
+    const cards = [...showcase.querySelectorAll('.report')];
+    if (!cards.length) {
+        showcase.hidden = true;
+        return;
     }
-    toggle.addEventListener('click', () => { paused = !paused; syncMotion(); });
-    reduced.addEventListener('change', () => { paused = reduced.matches; syncMotion(); });
-    document.addEventListener('visibilitychange', syncMotion);
-    syncMotion();
-    new IntersectionObserver(([entry]) => {
-        onscreen = entry.isIntersecting;
-        syncMotion();
-    }).observe(figure);
+    const play = showcase.querySelector('[data-action="play"]');
+    const caption = showcase.querySelector('.deck-index');
+    const round = 5200;
+    let current = 0;
+    let timer;
+    let visible = false;
+    let paused = reduced.matches;
+
+    function schedule() {
+        clearTimeout(timer);
+        if (!paused && visible && !document.hidden && cards.length > 1) {
+            timer = setTimeout(() => show(current + 1), round);
+        }
+        play.classList.toggle('is-paused', paused);
+        play.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+    }
+    function show(index) {
+        const previous = current;
+        current = (index + cards.length) % cards.length;
+        cards.forEach(card => card.classList.remove('leaving'));
+        if (previous !== current) cards[previous].classList.add('leaving');
+        cards.forEach((card, i) => {
+            const position = (i - current + cards.length) % cards.length;
+            card.dataset.position = String(position);
+            card.inert = position !== 0;
+            card.setAttribute('aria-hidden', String(position !== 0));
+        });
+        caption.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
+        schedule();
+    }
+    function step(direction) {
+        paused = true;
+        show(current + direction);
+    }
+    showcase.querySelector('[data-action="previous"]').addEventListener('click', () => step(-1));
+    showcase.querySelector('[data-action="next"]').addEventListener('click', () => step(1));
+    play.addEventListener('click', () => { paused = !paused; schedule(); });
+    showcase.addEventListener('focusin', event => {
+        if (event.target.closest('.report')) { paused = true; schedule(); }
+    });
+    const stack = showcase.querySelector('.card-stack');
+    let startX, startY;
+    stack.addEventListener('touchstart', event => {
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+    }, {passive: true});
+    stack.addEventListener('touchend', event => {
+        const dx = event.changedTouches[0].clientX - startX;
+        const dy = event.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    }, {passive: true});
+    reduced.addEventListener('change', () => { paused = reduced.matches; schedule(); });
+    document.addEventListener('visibilitychange', schedule);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); },
+        {threshold: .25}).observe(showcase);
+    caption.setAttribute('aria-live', 'off');
+    show(0);
+}
+
+function initializeMotion() {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    initializeShowcase(reduced);
 
     const reveal = new IntersectionObserver(entries => {
         for (const entry of entries) {
             if (!entry.isIntersecting) continue;
-            if (!reduced.matches) {
+            if (entry.target.matches('.comparison')) {
+                entry.target.classList.add('in-view');
+            } else if (!reduced.matches) {
                 entry.target.animate([
-                    {opacity: 0.2, transform: 'translateY(15px)'},
+                    {opacity: 0.2, transform: 'translateY(36px) scale(.98)'},
                     {opacity: 1, transform: 'translateY(0)'}
-                ], {duration: 540, easing: 'cubic-bezier(.22,.75,.2,1)'});
+                ], {duration: 700, easing: 'cubic-bezier(.22,.75,.2,1)'});
             }
             reveal.unobserve(entry.target);
         }
     }, {threshold: 0.12});
-    document.querySelectorAll('.section-title, .timeline-item, .skill-category, .certificate-card, .award-card').forEach(el => reveal.observe(el));
+    document.querySelectorAll('.comparison, .section-title, .timeline-item, .skill-category, .certificate-card, .award-card').forEach(el => reveal.observe(el));
 }
 
 function initializePortfolio() {
