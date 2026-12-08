@@ -45,8 +45,10 @@ function populateHeroSection() {
             <article class="report" aria-label="${stat.company || stat.label}">
                 <div class="report-head"><span>Selected work</span><span>${String(index + 1).padStart(2, '0')} / ${String(reports.length).padStart(2, '0')}</span></div>
                 <div class="report-cover">
-                    ${stat.image ? `<img class="cover-photo" src="${stat.image}" alt="${stat.alt || ''}" style="object-position:${stat.position || 'center'}" draggable="false" width="1100" height="780">` : ''}
-                    ${stat.inset ? `<div class="cover-print"><img src="${stat.inset}" alt="Portrait in a SMOOR photo frame"></div>` : ''}
+                    <div class="report-photos">
+                        ${stat.image ? `<img class="cover-photo" src="${stat.image}" alt="${stat.alt || ''}" draggable="false">` : ''}
+                        ${stat.inset ? `<img class="cover-print" src="${stat.inset}" alt="Portrait in a SMOOR photo frame" draggable="false">` : ''}
+                    </div>
                     <div class="report-result"><strong>${stat.number}</strong><span>${stat.label}</span></div>
                 </div>
                 <div class="report-foot">
@@ -88,7 +90,7 @@ function photoGallery(photos) {
     return `<div class="experience-photos">
         ${photos.map(photo => `<figure>
             <a href="${photo.src}" target="_blank" rel="noopener" aria-label="View photo: ${photo.caption}">
-                <img src="${photo.src}" alt="${photo.alt}" loading="lazy" decoding="async" style="object-position:${photo.position || 'center'}">
+                <img src="${photo.src}" alt="${photo.alt}" loading="lazy" decoding="async">
             </a>
             <figcaption>${photo.caption}</figcaption>
         </figure>`).join('')}
