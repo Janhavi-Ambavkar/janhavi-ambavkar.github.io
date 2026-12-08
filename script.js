@@ -151,6 +151,7 @@ function populateSkillsSection() {
 
 // Helper function to get logo for certificate providers
 const logoMap = {
+    'Amazon Ads': 'logos/amazon_ads_logo.png',
     'Google': 'logos/google_logo.jpeg',
     'Google Skillshop': 'logos/google_logo.jpeg',
     'HubSpot': 'logos/hubspot_logo.jpeg',
