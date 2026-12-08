@@ -405,8 +405,123 @@ function initializeClickFeedback(reduced) {
     }, {capture: true});
 }
 
+function initializeColorWaves(reduced) {
+    const canvas = document.querySelector('.color-waves');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const palette = getComputedStyle(canvas);
+    const orange = palette.getPropertyValue('--orange').trim();
+    const blue = palette.getPropertyValue('--blue').trim();
+    const width = 1000, height = 700; // Drawing space scales to the viewport.
+    const pointer = {x: 0.5, y: 0.5, strength: 0};
+    const target = {...pointer};
+    let frame = 0, last = 0, time = 0;
+
+    function waveColor(x, y, radius, color, opacity) {
+        const wash = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        wash.addColorStop(0, color);
+        wash.addColorStop(1, color + '00');
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = wash;
+        ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+
+    function ribbon(center, phase, amplitude, color) {
+        const path = new Path2D();
+        const sway = Math.sin(phase);
+        for (let x = -50; x <= width + 50; x += 10) {
+            const distance = x / width - pointer.x;
+            const bend = Math.exp(-distance * distance * 14) * pointer.strength
+                * (pointer.y * height - center) * 0.3;
+            const y = center + amplitude * Math.sin(x / 215 + phase)
+                + 32 * Math.sin(x / 128 - phase * 0.55) + bend;
+            if (x === -50) path.moveTo(x, y);
+            else path.lineTo(x, y);
+        }
+
+        const ink = ctx.createLinearGradient(0, 0, width, 0);
+        ink.addColorStop(0, color + 'cc');
+        ink.addColorStop(0.38, color + '55');
+        ink.addColorStop(0.75, color + 'ee');
+        ink.addColorStop(1, color);
+        ctx.strokeStyle = ink;
+        ctx.lineJoin = 'round';
+        ctx.save();
+        // Offset the narrowing strokes so one side catches the light like a folded ribbon.
+        for (let layer = 0; layer < 9; layer++) {
+            ctx.globalAlpha = 0.026 + layer * 0.003 + 0.008 * sway;
+            ctx.lineWidth = 146 - layer * 15;
+            ctx.stroke(path);
+            ctx.translate(0, -5.5);
+        }
+        ctx.restore();
+    }
+
+    function paint() {
+        ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        waveColor(780 + 170 * Math.cos(time * 0.24), 170, 345, orange, 0.21);
+        waveColor(230, 480 + 110 * Math.sin(time * 0.3), 315, blue, 0.15);
+        ribbon(210 + 45 * Math.sin(time * 0.25), time * 0.23 + 1.5, 117, orange);
+        ribbon(370, -time * 0.18 - 0.9, 140, blue);
+        if (pointer.strength > 0.01) {
+            const x = pointer.x * width, y = pointer.y * height;
+            const blend = 0.5 + 0.5 * Math.sin(time * 0.65 + pointer.x * Math.PI);
+            waveColor(x, y, 155, orange, pointer.strength * blend * 0.26);
+            waveColor(x, y, 155, blue, pointer.strength * (1 - blend) * 0.26);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function resize() {
+        const scale = Math.min(1, 1152 / Math.max(canvas.clientWidth, canvas.clientHeight, 1));
+        canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
+        canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
+        paint();
+    }
+    function tick(now) {
+        if (now - last >= 1000 / 24) {
+            const elapsed = last ? Math.min(now - last, 100) / 1000 : 0;
+            last = now;
+            time += elapsed;
+            const follow = 1 - Math.exp(-7 * elapsed);
+            for (const key of ['x', 'y', 'strength']) pointer[key] += (target[key] - pointer[key]) * follow;
+            paint();
+        }
+        frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+        cancelAnimationFrame(frame);
+        last = 0;
+        if (reduced.matches) {
+            pointer.strength = target.strength = time = 0;
+            paint();
+        } else if (!document.hidden) {
+            frame = requestAnimationFrame(tick);
+        }
+    }
+    function followPointer(event) {
+        if (reduced.matches || !event.isPrimary) return;
+        target.x = event.clientX / Math.max(1, canvas.clientWidth);
+        target.y = event.clientY / Math.max(1, canvas.clientHeight);
+        target.strength = 1;
+    }
+    document.addEventListener('pointermove', followPointer, {passive: true});
+    document.addEventListener('pointerdown', followPointer, {passive: true});
+    document.documentElement.addEventListener('pointerleave', () => { target.strength = 0; });
+    document.addEventListener('pointerup', event => { if (event.pointerType === 'touch') target.strength = 0; });
+    document.addEventListener('pointercancel', () => { target.strength = 0; });
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', sync);
+    resize();
+    sync();
+}
+
 function initializeMotion() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    initializeColorWaves(reduced);
     initializeShowcase(reduced);
     initializeTicker(reduced);
     initializeClickFeedback(reduced);
