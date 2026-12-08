@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f8f7f2">
+  <meta name="theme-color" content="#faf7f0">
   <meta name="description" content="Explore Janhavi Ambavkar’s growth marketing work across e-commerce, quick commerce, and performance marketing.">
   <title>Janhavi Ambavkar — Growth Marketing</title>
   <link rel="icon" href="images/monogram.svg" type="image/svg+xml">
@@ -42,9 +42,10 @@
       </div>
     </section>
   </section>
-  <div class="expertise-strip" aria-hidden="true">
-    <div class="strip-track"><span>Category growth <i>✳</i> E-commerce <i>✳</i> Performance marketing <i>✳</i> Quick commerce <i>✳</i> </span><span>Category growth <i>✳</i> E-commerce <i>✳</i> Performance marketing <i>✳</i> Quick commerce <i>✳</i> </span></div>
-  </div>
+  <section class="expertise-strip" aria-label="Marketing skills ticker">
+    <div class="ticker-window"><div class="strip-track"></div></div>
+    <button class="ticker-toggle" type="button" aria-label="Pause skills ticker"><span class="play-icon" aria-hidden="true"></span></button>
+  </section>
   <section id="experience" class="wrap chapter">
     <p class="eyebrow accent"><span class="dash"></span> Experience</p>
     <h2 class="section-title">Where I’ve <em>made an impact.</em></h2>
@@ -78,8 +79,8 @@
     "summary": "I grow commerce brands through marketplace strategy, performance marketing, and a close eye on what converts."
   },
   "heroStats": [
-    { "number": "220%", "label": "YoY digital revenue growth", "company": "SMOOR Chocolates", "image": "images/cocoa.webp", "discipline": "E-commerce" },
-    { "number": "₹28Cr", "label": "Zonal growth", "company": "K12 Techno Services", "image": "images/campus.webp", "discipline": "Sales strategy" },
+    { "number": "220%", "label": "YoY digital revenue growth", "company": "SMOOR Chocolates", "image": "images/smoor-experience-centre.webp", "alt": "Illustrated wall at the SMOOR Experience Centre", "inset": "images/smoor-portrait.webp", "discipline": "E-commerce" },
+    { "number": "₹28Cr", "label": "Zonal growth", "company": "K12 Techno Services", "image": "images/k12-student-talks.webp", "alt": "Student Talks display at a school art gallery", "position": "50% 34%", "discipline": "Sales strategy" },
     { "number": "25%", "label": "Lower acquisition cost", "company": "CollegeDunia · YouTube", "image": "images/video.webp", "discipline": "Paid acquisition" }
   ],
   "about": {
@@ -94,10 +95,11 @@
       "title": "Growth Manager",
       "company": "SMOOR Chocolates",
       "duration": "September 2025 - Present",
-      "comparison": {
-        "label": "Lead-to-sale conversion",
-        "points": [{"label": "Before", "value": 2}, {"label": "After remarketing", "value": 4.5}]
-      },
+      "photos": [
+        { "src": "images/product-studio.webp", "caption": "Behind the product shoot", "alt": "Softboxes and a camera set up around a tabletop in the studio" },
+        { "src": "images/smoor-marketplace.webp", "caption": "The digital shelf", "alt": "Marketplace search results for SMOOR chocolates and baked goods", "position": "50% 34%" },
+        { "src": "images/smoor-zepto-cafe.webp", "caption": "SMOOR at Zepto Café", "alt": "Zepto Café napkin signed with the SMOOR name", "position": "50% 52%" }
+      ],
       "achievements": [
         "Raised lead-to-sale conversion from 2% to 4.5% through audience segmentation and remarketing.",
         "Led channel strategy across D2C e-commerce and quick commerce.",
@@ -110,6 +112,9 @@
       "title": "Deputy Zonal Head - Sales",
       "company": "K12 Techno Services",
       "duration": "April 2024 - June 2025",
+      "photos": [
+        { "src": "images/k12-student-talks.webp", "caption": "Student Talks", "alt": "A school display of framed student artwork beside the TED-Ed Student Talks sign" }
+      ],
       "achievements": [
         "Earned the 2024 Annual Achievement Award for exceeding sales targets by 120% and delivering ₹28 crore in zonal growth.",
         "Directed sales operations across Bangalore and planned brand development strategies with B2B & B2C Markets",
@@ -232,7 +237,7 @@
     {
       "title": "National Winner - Plutus 9.0",
       "description": "IIM Ranchi's Finance Club, for Financial Valuation of Asian Paint's FY2024",
-      "icon": "fas fa-star"
+      "icon": "fas fa-medal"
     },
     {
       "title": "Gold Medal - Sports",

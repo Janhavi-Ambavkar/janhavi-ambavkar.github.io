@@ -45,7 +45,8 @@ function populateHeroSection() {
             <article class="report" aria-label="${stat.company || stat.label}">
                 <div class="report-head"><span>Selected work</span><span>${String(index + 1).padStart(2, '0')} / ${String(reports.length).padStart(2, '0')}</span></div>
                 <div class="report-cover">
-                    ${stat.image ? `<img src="${stat.image}" alt="" draggable="false" width="1100" height="780">` : ''}
+                    ${stat.image ? `<img class="cover-photo" src="${stat.image}" alt="${stat.alt || ''}" style="object-position:${stat.position || 'center'}" draggable="false" width="1100" height="780">` : ''}
+                    ${stat.inset ? `<div class="cover-print"><img src="${stat.inset}" alt="Portrait in a SMOOR photo frame"></div>` : ''}
                     <div class="report-result"><strong>${stat.number}</strong><span>${stat.label}</span></div>
                 </div>
                 <div class="report-foot">
@@ -81,17 +82,14 @@ function populateAboutSection() {
     `;
 }
 
-function comparisonChart(comparison) {
-    if (!comparison?.points?.length) return '';
-    const max = Math.max(...comparison.points.map(point => point.value));
-    if (max <= 0) return '';
-    return `<figure class="comparison">
-        <figcaption>${comparison.label}</figcaption>
-        ${comparison.points.map(point => `<div class="comparison-row">
-            <div><span>${point.label}</span><strong>${point.value}%</strong></div>
-            <i aria-hidden="true" style="--size: ${point.value / max * 100}%"></i>
-        </div>`).join('')}
-    </figure>`;
+function experiencePhotos(photos) {
+    if (!photos?.length) return '';
+    return `<div class="experience-photos">
+        ${photos.map(photo => `<figure>
+            <img src="${photo.src}" alt="${photo.alt}" loading="lazy" decoding="async" style="object-position:${photo.position || 'center'}">
+            <figcaption>${photo.caption}</figcaption>
+        </figure>`).join('')}
+    </div>`;
 }
 
 // Populate experience section
@@ -107,10 +105,10 @@ function populateExperienceSection() {
                 <span class="expand" aria-hidden="true"></span>
             </summary>
             <div class="job-body">
-                ${comparisonChart(job.comparison)}
                 <ul class="job-achievements">
                     ${job.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
                 </ul>
+                ${experiencePhotos(job.photos)}
             </div>
         </details>
     `).join('');
@@ -200,7 +198,7 @@ function populateCertificatesSection() {
                 <div class="certificate-icon">
                     ${cert.logo || logoMap[cert.provider] ?
                 `<img src="${cert.logo || logoMap[cert.provider]}" alt="${cert.provider} logo" class="certificate-logo">` :
-                `<span aria-hidden="true">✳</span>`
+                `<span aria-hidden="true">✓</span>`
             }
                 </div>
                 <div class="certificate-content">
@@ -245,7 +243,7 @@ function populateAwardsSection() {
 
     awardsGrid.innerHTML = awards.map(award => `
         <div class="award-card">
-            <span class="award-star" aria-hidden="true">✳</span>
+            <span class="award-rule" aria-hidden="true"></span>
             <h3>${award.title}</h3>
             <p>${award.description}</p>
         </div>
@@ -352,16 +350,69 @@ function initializeShowcase(reduced) {
     show(0);
 }
 
+function initializeTicker(reduced) {
+    const track = document.querySelector('.strip-track');
+    const toggle = document.querySelector('.ticker-toggle');
+    const labels = ['E-commerce', 'Performance Marketing', 'Quick commerce', 'Category growth',
+        ...portfolioData.skills.flatMap(group => group.skills)];
+    const group = document.createElement('ul');
+    const seen = new Set();
+    for (const label of labels) {
+        const key = label.trim().toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        const item = document.createElement('li');
+        item.textContent = label;
+        group.append(item);
+    }
+    const repeat = group.cloneNode(true);
+    repeat.setAttribute('aria-hidden', 'true');
+    track.append(group, repeat);
+    function pause(paused) {
+        track.style.animationPlayState = paused ? 'paused' : 'running';
+        toggle.classList.toggle('is-paused', paused);
+        toggle.setAttribute('aria-label', paused ? 'Play skills ticker' : 'Pause skills ticker');
+    }
+    pause(reduced.matches);
+    toggle.addEventListener('click', () => pause(track.style.animationPlayState === 'running'));
+    reduced.addEventListener('change', () => pause(reduced.matches));
+}
+
+function initializeClickFeedback(reduced) {
+    document.addEventListener('click', event => {
+        if (reduced.matches || !event.isTrusted || event.button !== 0) return;
+        let x = event.clientX;
+        let y = event.clientY;
+        if (event.detail === 0 && event.target instanceof Element) {
+            const box = event.target.getBoundingClientRect();
+            x = box.left + box.width / 2;
+            y = box.top + box.height / 2;
+        }
+        const ripple = document.createElement('span');
+        ripple.className = 'tap-ripple';
+        ripple.setAttribute('aria-hidden', 'true');
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        const surface = document.querySelector('dialog[open]') || document.body;
+        surface.append(ripple);
+        ripple.animate([
+            {transform: 'scale(.35)', opacity: .8},
+            {transform: 'scale(1.35)', opacity: 0}
+        ], {duration: 330, easing: 'ease-out'}).onfinish = () => ripple.remove();
+        if (event.pointerType === 'touch') navigator.vibrate?.(7);
+    }, {capture: true});
+}
+
 function initializeMotion() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     initializeShowcase(reduced);
+    initializeTicker(reduced);
+    initializeClickFeedback(reduced);
 
     const reveal = new IntersectionObserver(entries => {
         for (const entry of entries) {
             if (!entry.isIntersecting) continue;
-            if (entry.target.matches('.comparison')) {
-                entry.target.classList.add('in-view');
-            } else if (!reduced.matches) {
+            if (!reduced.matches) {
                 entry.target.animate([
                     {opacity: 0.2, transform: 'translateY(36px) scale(.98)'},
                     {opacity: 1, transform: 'translateY(0)'}
@@ -370,7 +421,7 @@ function initializeMotion() {
             reveal.unobserve(entry.target);
         }
     }, {threshold: 0.12});
-    document.querySelectorAll('.comparison, .section-title, .timeline-item, .skill-category, .certificate-card, .award-card').forEach(el => reveal.observe(el));
+    document.querySelectorAll('.section-title, .timeline-item, .skill-category, .certificate-card, .award-card').forEach(el => reveal.observe(el));
 }
 
 function initializePortfolio() {
