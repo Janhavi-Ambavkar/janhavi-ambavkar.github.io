@@ -57,8 +57,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible {outline: 2px solid v
 .nav-links {display: flex; align-items: center; gap: clamp(18px,2.6vw,44px)}
 .nav-links a,.text-link {font-size: 14px; font-weight: 500}
 .nav-links a {position: relative; padding-block: 10px; color: var(--muted)}
-.nav-links a[aria-current],.nav-links a:hover {color: var(--ink)}
-.nav-links a[aria-current]::after {content: ''; position: absolute; bottom: 3px; left: 0; width: 15px; height: 2px; background: var(--orange)}
+.nav-links a:hover {color: var(--ink)}
+.nav-links a[aria-current] {color: var(--accent); font-weight: 650}
 .button,.contact-pill,.text-link {display: inline-flex; align-items: center; justify-content: center; gap: 12px; transition: background .22s,color .22s,transform .22s}
 .contact-pill {border: 1px solid var(--ink); border-radius: 30px; padding: 8px 18px; font-size: 14px}
 .contact-pill span,.button span,.text-link span {font-family: Arial,sans-serif; font-size: 1.2em; transition: transform .25s var(--ease)}
@@ -71,7 +71,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible {outline: 2px solid v
 .eyebrow {display: flex; align-items: center; gap: 11px; font-size: 11px; font-weight: 500}
 .accent,.section-title em {color: var(--accent)}
 .status-dot {width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px rgb(242 99 39 / .12); margin-inline: 4px}
-.dash {width: 25px; height: 2px; background: var(--orange)}
 h1 {margin: 22px 0 22px; font-size: clamp(74px,8vw,132px); line-height: .88; letter-spacing: -.072em; font-weight: 500}
 h1 span {display: block; overflow: clip; padding: 0 .05em .08em 0; margin-bottom: -.08em}
 h1 b,h1 em {display: inline-block}
@@ -195,7 +194,6 @@ li::marker {color: var(--accent)}
 .certificate-actions {display: flex; gap: 18px; margin-top: 8px}
 .certificate-btn {font: inherit; font-size: 14px; background: none; border: 0; color: var(--accent); padding: 4px 0}
 .certificate-btn:hover,.footer-base a:hover {text-decoration: underline}
-.award-rule {display: block; width: 25px; height: 3px; background: var(--orange); margin-bottom: 20px}
 .award-card p {margin-top: 9px}
 footer.band {--ink: var(--white); --accent: var(--white); --muted: var(--white); --line: #ffffff4d; background: var(--blue); color: var(--ink)}
 footer .primary {background: var(--white); color: var(--blue)}

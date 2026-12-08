@@ -245,7 +245,6 @@ function populateAwardsSection() {
 
     awardsGrid.innerHTML = awards.map(award => `
         <div class="award-card">
-            <span class="award-rule" aria-hidden="true"></span>
             <h3>${award.title}</h3>
             <p>${award.description}</p>
         </div>
