@@ -44,10 +44,10 @@ function populateHeroSection() {
         return `
             <article class="report" aria-label="${stat.company || stat.label}">
                 <div class="report-head"><span>Selected work</span><span>${String(index + 1).padStart(2, '0')} / ${String(reports.length).padStart(2, '0')}</span></div>
-                <div class="report-cover">
+                <div class="report-cover${stat.inset ? '' : ' report-single'}${stat.width < stat.height ? ' report-portrait' : ''}">
                     <div class="report-photos">
-                        ${stat.image ? `<img class="cover-photo" src="${stat.image}" alt="${stat.alt || ''}" draggable="false">` : ''}
-                        ${stat.inset ? `<img class="cover-print" src="${stat.inset}" alt="Portrait in a SMOOR photo frame" draggable="false">` : ''}
+                        ${stat.image ? `<img class="cover-photo" width="${stat.width}" height="${stat.height}" src="${stat.image}" alt="${stat.alt || ''}" draggable="false">` : ''}
+                        ${stat.inset ? `<img class="cover-print" width="960" height="1280" src="${stat.inset}" alt="Portrait in a SMOOR photo frame" draggable="false">` : ''}
                     </div>
                     <div class="report-result"><strong>${stat.number}</strong><span>${stat.label}</span></div>
                 </div>
@@ -88,9 +88,9 @@ function populateAboutSection() {
 function photoGallery(photos) {
     if (!photos?.length) return '';
     return `<div class="experience-photos">
-        ${photos.map(photo => `<figure>
+        ${photos.map(photo => `<figure style="--photo-ratio: ${photo.width / photo.height}">
             <a href="${photo.src}" target="_blank" rel="noopener" aria-label="View photo: ${photo.caption}">
-                <img src="${photo.src}" alt="${photo.alt}" loading="lazy" decoding="async">
+                <img src="${photo.src}" width="${photo.width}" height="${photo.height}" alt="${photo.alt}" loading="lazy" decoding="async">
             </a>
             <figcaption>${photo.caption}</figcaption>
         </figure>`).join('')}
