@@ -51,7 +51,7 @@ function populateHeroSection() {
                 </div>
                 <div class="report-foot">
                     <div><small>${stat.discipline || ''}</small><h2>${stat.company || stat.label}</h2></div>
-                    <a href="${role < 0 ? '#experience' : '#experience-' + role}" aria-label="Read experience for ${stat.company || stat.label}">→</a>
+                    <a href="${role < 0 ? '#experience' : '#' + (portfolioData.experience[role].id || 'experience-' + role)}" aria-label="Read experience for ${stat.company || stat.label}">→</a>
                 </div>
             </article>`;
     }).join('');
@@ -98,16 +98,18 @@ function populateExperienceSection() {
     const timeline = document.getElementById('experience-timeline');
 
     timeline.innerHTML = experience.map((job, index) => `
-        <details class="timeline-item" id="experience-${index}" ${index === 0 ? 'open' : ''}>
+        <details class="timeline-item" id="${job.id || 'experience-' + index}" ${index === 0 ? 'open' : ''}>
             <summary>
                 <span class="duration">${job.duration}</span>
                 <div><h3>${job.company}</h3><span class="role">${job.title}</span></div>
                 <span class="expand" aria-hidden="true"></span>
             </summary>
             <div class="job-body">
-                <ul class="job-achievements">
+                ${job.workplace ? `<p class="workplace">${job.workplace}</p>` : ''}
+                ${job.skills?.length ? `<div class="skill-tags">${job.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}</div>` : ''}
+                ${job.achievements?.length ? `<ul class="job-achievements">
                     ${job.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
-                </ul>
+                </ul>` : ''}
                 ${experiencePhotos(job.photos)}
             </div>
         </details>
@@ -354,7 +356,7 @@ function initializeTicker(reduced) {
     const track = document.querySelector('.strip-track');
     const toggle = document.querySelector('.ticker-toggle');
     const labels = ['E-commerce', 'Performance Marketing', 'Quick commerce', 'Category growth',
-        ...portfolioData.skills.flatMap(group => group.skills)];
+        ...portfolioData.experience.flatMap(job => job.skills || []), ...portfolioData.skills.flatMap(group => group.skills)];
     const group = document.createElement('ul');
     const seen = new Set();
     for (const label of labels) {
