@@ -32,7 +32,7 @@ function populatePersonalInfo() {
         link.href = `https://www.linkedin.com/in/${info.linkedin}`;
     }
     const email = document.querySelector('#footer-email');
-    email.textContent = info.email + ' ↗';
+    email.textContent = info.email;
     email.href = `mailto:${info.email}`;
 }
 
@@ -176,7 +176,7 @@ function populateCertificatesSection() {
             actionButtons = `
                 <div class="certificate-actions">
                     <a href="${cert.link}" target="_blank" rel="noopener" class="certificate-btn certificate-btn-primary">
-                        View credential ↗
+                        View credential
                     </a>
                 </div>
             `;
