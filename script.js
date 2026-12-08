@@ -51,7 +51,7 @@ function populateHeroSection() {
                 </div>
                 <div class="report-foot">
                     <div><small>${stat.discipline || ''}</small><h2>${stat.company || stat.label}</h2></div>
-                    <a href="${role < 0 ? '#experience' : '#' + (portfolioData.experience[role].id || 'experience-' + role)}" aria-label="Read experience for ${stat.company || stat.label}">→</a>
+                    <a href="${role < 0 ? '#experience' : '#' + (portfolioData.experience[role].id || 'experience-' + role)}" aria-label="Read experience for ${stat.company || stat.label}"><span class="arrow-icon" aria-hidden="true"></span></a>
                 </div>
             </article>`;
     }).join('');
