@@ -108,8 +108,10 @@ function populateExperienceSection() {
                 <span class="expand" aria-hidden="true"></span>
             </summary>
             <div class="job-body">
-                ${job.workplace ? `<p class="workplace">${job.workplace}</p>` : ''}
-                ${job.skills?.length ? `<div class="skill-tags">${job.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}</div>` : ''}
+                ${job.workplace || job.skills?.length ? `<div class="job-meta">
+                    ${job.workplace ? `<p class="workplace">${job.workplace}</p>` : ''}
+                    ${job.skills?.length ? `<div class="skill-tags">${job.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}</div>` : ''}
+                </div>` : ''}
                 ${job.achievements?.length ? `<ul class="job-achievements">
                     ${job.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
                 </ul>` : ''}
