@@ -27,7 +27,6 @@ function populatePersonalInfo() {
     nameLines[0].textContent = first;
     nameLines[1].textContent = last.join(' ') + '.';
     document.querySelector('h1').setAttribute('aria-label', info.name);
-    document.querySelector('.hero-location').lastChild.textContent = ' ' + info.location;
     for (const link of document.querySelectorAll('#hero-linkedin, #footer-linkedin')) {
         link.href = `https://www.linkedin.com/in/${info.linkedin}`;
     }

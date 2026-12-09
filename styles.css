@@ -85,8 +85,6 @@ h1 em {color: var(--accent); font-size: 1.12em; line-height: 1.04; padding-right
 .primary:hover span {transform: translate(2px,2px)}
 .button:active,.contact-pill:active {transform: scale(.98)}
 .text-link {gap: 7px; border-bottom: 1px solid currentColor}
-.hero-location {display: flex; align-items: center; gap: 7px; margin-top: 25px; font-size: 13px; color: var(--subtle)}
-.hero-location span {font-size: 19px; line-height: 1; color: var(--accent)}
 .showcase {min-width: 0; padding: 18px 14px 0; max-width: 620px; width: 100%; justify-self: center}
 .card-stack {position: relative; display: grid; isolation: isolate; touch-action: pan-y}
 .report {grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; padding: clamp(12px,1.15vw,20px); background: var(--white); border: 1px solid var(--silver); border-radius: 5px; box-shadow: 0 8px 21px -11px #26354c4f; transform-origin: 50% 87%; transition: transform .85s var(--ease),opacity .65s; will-change: transform}
@@ -255,7 +253,6 @@ dialog .button {color: var(--accent)}
   .hero-actions {margin-top: 21px}
   .showcase {--deal-distance: 2%; padding: 10px 10px 0; max-width: 465px}
   .report-foot h2 {font-size: clamp(21px,5vw,28px)}
-  .hero-location {margin-top: 17px}
   .ticker-window {padding-block: 14px}
   .section-title {margin-bottom: 23px}
   .timeline-item summary {grid-template-columns: 1fr auto; row-gap: 8px; padding: 20px 0}
