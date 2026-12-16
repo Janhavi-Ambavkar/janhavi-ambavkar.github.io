@@ -17,10 +17,9 @@ function populatePortfolio() {
 
 function populatePersonalInfo() {
     const info = portfolioData.personalInfo;
-    document.title = `${info.name} — Growth Marketing`;
+    document.title = `${info.name} — Marketing & Branding`;
     document.querySelector('#nav-name').textContent = info.name;
     document.querySelector('#footer-name').textContent = info.name;
-    document.querySelector('#location').textContent = [info.title, info.location].filter(Boolean).join(' · ');
     document.querySelector('#hero-summary').textContent = info.summary;
     const nameLines = document.querySelectorAll('h1 b, h1 em');
     const [first, ...last] = info.name.split(' ');
@@ -84,16 +83,17 @@ function populateAboutSection() {
     `;
 }
 
-function photoGallery(photos) {
+function photoGallery(photos, caption) {
     if (!photos?.length) return '';
-    return `<div class="experience-photos">
+    const gallery = `<div class="experience-photos">
         ${photos.map(photo => `<figure style="--photo-ratio: ${photo.width / photo.height}">
-            <a href="${photo.src}" target="_blank" rel="noopener" aria-label="View photo: ${photo.caption}">
+            <a href="${photo.src}" target="_blank" rel="noopener" aria-label="View photo: ${photo.alt}">
                 <img src="${photo.src}" width="${photo.width}" height="${photo.height}" alt="${photo.alt}" loading="lazy" decoding="async">
             </a>
-            <figcaption>${photo.caption}</figcaption>
+            ${photo.caption ? `<figcaption>${photo.caption}</figcaption>` : ''}
         </figure>`).join('')}
     </div>`;
+    return caption ? `<figure class="photo-group">${gallery}<figcaption>${caption}</figcaption></figure>` : gallery;
 }
 
 // Populate experience section
@@ -116,7 +116,7 @@ function populateExperienceSection() {
                 ${job.achievements?.length ? `<ul class="job-achievements">
                     ${job.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
                 </ul>` : ''}
-                ${photoGallery(job.photos)}
+                ${photoGallery(job.photos, job.photoCaption)}
             </div>
         </details>
     `).join('');
@@ -184,7 +184,7 @@ function populateCertificatesSection() {
             actionButtons = `
                 <div class="certificate-actions">
                     <a href="${cert.link}" target="_blank" rel="noopener" class="certificate-btn certificate-btn-primary">
-                        View credential
+                        ${cert.linkLabel || 'View credential'}
                     </a>
                 </div>
             `;
