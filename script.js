@@ -13,18 +13,29 @@ function populatePortfolio() {
 
     // Initialize other functionality after data is loaded
     initializePortfolio();
-    window.addEventListener('load', resolveLegacyExperienceLink);
-    window.addEventListener('hashchange', resolveLegacyExperienceLink);
+    window.addEventListener('load', resolveExperienceLink);
+    window.addEventListener('hashchange', resolveExperienceLink);
 }
 
-function resolveLegacyExperienceLink() {
-    if (location.hash !== '#experience-0') return;
-    history.replaceState(history.state, '', '#experience');
-    const role = document.getElementById('experience-smoor');
-    if (role) {
-        role.open = true;
-        requestAnimationFrame(() => role.scrollIntoView());
-    }
+function experienceId(job) {
+    return job.id || 'experience-' + job.company.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function experienceHash(job) {
+    const id = experienceId(job);
+    return id === 'experience-smoor' ? '#experience' : '#' + id;
+}
+
+function resolveExperienceLink() {
+    const id = location.hash.slice(1);
+    if (!id.startsWith('experience-')) return;
+    const job = portfolioData.experience.find(job => job.legacyId === id || experienceId(job) === id);
+    if (!job) return;
+
+    if (job.legacyId === id) history.replaceState(history.state, '', experienceHash(job));
+    const role = document.getElementById(experienceId(job));
+    role.open = true;
+    requestAnimationFrame(() => role.scrollIntoView());
 }
 
 function populatePersonalInfo() {
@@ -50,8 +61,7 @@ function populateHeroSection() {
     const reports = portfolioData.heroStats;
     const stack = document.querySelector('#card-stack');
     stack.innerHTML = reports.map((stat, index) => {
-        const role = portfolioData.experience.findIndex(job => job.company === stat.company);
-        const roleId = role < 0 ? 'experience' : portfolioData.experience[role].id || 'experience-' + role;
+        const role = portfolioData.experience.find(job => job.company === stat.company);
         return `
             <article class="report" aria-label="${stat.company || stat.label}">
                 <div class="report-head"><span>Selected work</span><span>${String(index + 1).padStart(2, '0')} / ${String(reports.length).padStart(2, '0')}</span></div>
@@ -64,7 +74,7 @@ function populateHeroSection() {
                 </div>
                 <div class="report-foot">
                     <div><small>${stat.discipline || ''}</small><h2>${stat.company || stat.label}</h2></div>
-                    <a href="#${roleId === 'experience-smoor' ? 'experience' : roleId}" data-role="${roleId}" aria-label="Read experience for ${stat.company || stat.label}"><span class="arrow-icon" aria-hidden="true"></span></a>
+                    <a href="${role ? experienceHash(role) : '#experience'}" data-role="${role ? experienceId(role) : 'experience'}" aria-label="Read experience for ${stat.company || stat.label}"><span class="arrow-icon" aria-hidden="true"></span></a>
                 </div>
             </article>`;
     }).join('');
@@ -122,7 +132,7 @@ function populateExperienceSection() {
     const timeline = document.getElementById('experience-timeline');
 
     timeline.innerHTML = experience.map((job, index) => `
-        <details class="timeline-item" id="${job.id || 'experience-' + index}" ${index === 0 ? 'open' : ''}>
+        <details class="timeline-item" id="${experienceId(job)}" ${index === 0 ? 'open' : ''}>
             <summary>
                 <span class="duration">${job.duration}</span>
                 <div><h3>${job.company}</h3><span class="role">${job.title}</span></div>
