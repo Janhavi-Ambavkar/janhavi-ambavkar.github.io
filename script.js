@@ -22,8 +22,7 @@ function experienceId(job) {
 }
 
 function experienceHash(job) {
-    const id = experienceId(job);
-    return id === 'experience-smoor' ? '#experience' : '#' + id;
+    return '#' + experienceId(job);
 }
 
 function resolveExperienceLink() {
@@ -74,21 +73,15 @@ function populateHeroSection() {
                 </div>
                 <div class="report-foot">
                     <div><small>${stat.discipline || ''}</small><h2>${stat.company || stat.label}</h2></div>
-                    <a href="${role ? experienceHash(role) : '#experience'}" data-role="${role ? experienceId(role) : 'experience'}" aria-label="Read experience for ${stat.company || stat.label}"><span class="arrow-icon" aria-hidden="true"></span></a>
+                    <a href="${role ? experienceHash(role) : '#experience'}" aria-label="Read experience for ${stat.company || stat.label}"><span class="arrow-icon" aria-hidden="true"></span></a>
                 </div>
             </article>`;
     }).join('');
     stack.querySelectorAll('.report-foot a').forEach(link => {
         link.addEventListener('click', event => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            const role = document.getElementById(link.dataset.role);
-            if (!(role instanceof HTMLDetailsElement)) return;
-            role.open = true;
-            if (link.hash !== '#' + role.id) {
-                event.preventDefault();
-                if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-                role.scrollIntoView();
-            }
+            const role = document.getElementById(link.hash.slice(1));
+            if (role instanceof HTMLDetailsElement) role.open = true;
         });
     });
 
