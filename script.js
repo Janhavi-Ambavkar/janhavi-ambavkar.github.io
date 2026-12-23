@@ -13,6 +13,18 @@ function populatePortfolio() {
 
     // Initialize other functionality after data is loaded
     initializePortfolio();
+    window.addEventListener('load', resolveLegacyExperienceLink);
+    window.addEventListener('hashchange', resolveLegacyExperienceLink);
+}
+
+function resolveLegacyExperienceLink() {
+    if (location.hash !== '#experience-0') return;
+    history.replaceState(history.state, '', '#experience');
+    const role = document.getElementById('experience-smoor');
+    if (role) {
+        role.open = true;
+        requestAnimationFrame(() => role.scrollIntoView());
+    }
 }
 
 function populatePersonalInfo() {
@@ -39,6 +51,7 @@ function populateHeroSection() {
     const stack = document.querySelector('#card-stack');
     stack.innerHTML = reports.map((stat, index) => {
         const role = portfolioData.experience.findIndex(job => job.company === stat.company);
+        const roleId = role < 0 ? 'experience' : portfolioData.experience[role].id || 'experience-' + role;
         return `
             <article class="report" aria-label="${stat.company || stat.label}">
                 <div class="report-head"><span>Selected work</span><span>${String(index + 1).padStart(2, '0')} / ${String(reports.length).padStart(2, '0')}</span></div>
@@ -51,14 +64,21 @@ function populateHeroSection() {
                 </div>
                 <div class="report-foot">
                     <div><small>${stat.discipline || ''}</small><h2>${stat.company || stat.label}</h2></div>
-                    <a href="${role < 0 ? '#experience' : '#' + (portfolioData.experience[role].id || 'experience-' + role)}" aria-label="Read experience for ${stat.company || stat.label}"><span class="arrow-icon" aria-hidden="true"></span></a>
+                    <a href="#${roleId === 'experience-smoor' ? 'experience' : roleId}" data-role="${roleId}" aria-label="Read experience for ${stat.company || stat.label}"><span class="arrow-icon" aria-hidden="true"></span></a>
                 </div>
             </article>`;
     }).join('');
     stack.querySelectorAll('.report-foot a').forEach(link => {
-        link.addEventListener('click', () => {
-            const role = document.querySelector(link.hash);
-            if (role instanceof HTMLDetailsElement) role.open = true;
+        link.addEventListener('click', event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const role = document.getElementById(link.dataset.role);
+            if (!(role instanceof HTMLDetailsElement)) return;
+            role.open = true;
+            if (link.hash !== '#' + role.id) {
+                event.preventDefault();
+                if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+                role.scrollIntoView();
+            }
         });
     });
 
